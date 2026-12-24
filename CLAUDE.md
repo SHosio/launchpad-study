@@ -183,32 +183,36 @@ Build command compiles both: `vite build && tsc -p tsconfig.server.json`.
 - `/complete` — Thank you + Prolific redirect (code: CGYZ74XJ)
 - `/test` — Dev dashboard with condition links, follow-up launcher, admin tools
 - `/api/health` — Health check
-- `/api/admin/dash?password=xxx` — Data dashboard with charts and analysis variables
-- `/api/admin/export?password=xxx` — Full data export (JSON)
-- `/api/admin/download-db?password=xxx` — Download SQLite database file
-- `/api/admin/stats?password=xxx` — Completion stats by condition
-- `/api/admin/reset?password=xxx` — DELETE all data (POST, requires confirmation)
-- `/api/rating/seed?password=xxx` — POST: seed rating batches from completed goals (initial/final versions)
+- `/api/admin/dash` — Data dashboard with charts and analysis variables
+- `/api/admin/export` — Full data export (JSON)
+- `/api/admin/download-db` — Download SQLite database file
+- `/api/admin/stats` — Completion stats by condition
+- `/api/admin/reset` — DELETE all data (POST, requires confirmation)
+- `/api/rating/seed` — POST: seed rating batches from completed goals (initial/final versions)
 - `/api/rating/batch?PROLIFIC_PID=xxx` — GET: get next unrated batch for a rater
 - `/api/rating/submit` — POST: submit ratings for a batch
+
+### Admin password
+
+Every `/api/admin/*` route and `/api/rating/seed`, `/status` and `/reset` needs the admin password. It lives only in the gitignored `.env` as `ADMIN_PASSWORD`, with a copy in the Railway service variables. Never write the value into this file, a notebook, a commit or a chat. Send it in the `x-admin-password` header. For the dashboard in a browser, add `?password=` and the value from `.env` to the URL by hand.
 
 ### Production URLs
 
 ```
 https://launchpad-study-production.up.railway.app/study              # Auto-randomized (Prolific URL)
 https://launchpad-study-production.up.railway.app/test               # Test dashboard
-https://launchpad-study-production.up.railway.app/api/admin/dash?password=<ADMIN_PASSWORD>   # Data dashboard
-https://launchpad-study-production.up.railway.app/api/admin/stats?password=<ADMIN_PASSWORD>  # Quick stats
-https://launchpad-study-production.up.railway.app/api/admin/export?password=<ADMIN_PASSWORD> # Full JSON export
-https://launchpad-study-production.up.railway.app/api/admin/download-db?password=<ADMIN_PASSWORD>  # Download SQLite DB
+https://launchpad-study-production.up.railway.app/api/admin/dash   # Data dashboard
+https://launchpad-study-production.up.railway.app/api/admin/stats  # Quick stats
+https://launchpad-study-production.up.railway.app/api/admin/export # Full JSON export
+https://launchpad-study-production.up.railway.app/api/admin/download-db  # Download SQLite DB
 ```
 
 ### Data Access
 
 **CRITICAL: NEVER delete, overwrite, or modify any files in `data/`. This folder contains production study data and backups. Backup: `data/study-backup-20260405.db`.**
 
-- **Download production DB locally:** `curl -o data/study.db "https://launchpad-study-production.up.railway.app/api/admin/download-db?password=<ADMIN_PASSWORD>"`
-- **Download JSON export:** `curl -o data/production-export.json "https://launchpad-study-production.up.railway.app/api/admin/export?password=<ADMIN_PASSWORD>"`
+- **Download production DB locally:** `curl -o data/study.db -H "x-admin-password: $(grep '^ADMIN_PASSWORD=' .env | cut -d= -f2-)" "https://launchpad-study-production.up.railway.app/api/admin/download-db"`
+- **Download JSON export:** `curl -o data/production-export.json -H "x-admin-password: $(grep '^ADMIN_PASSWORD=' .env | cut -d= -f2-)" "https://launchpad-study-production.up.railway.app/api/admin/export"`
 - **Seed local DB with synthetic data:** `npx tsx server/seed-synthetic.ts`
 - Production DB is SQLite at `/app/data/study.db` on Railway (persistent volume)
 - For analysis: download DB to `data/study.db`, run notebooks in order (01 → 02 → 03)
@@ -222,7 +226,7 @@ http://localhost:3000/study?PROLIFIC_PID=test2&v=mK3wP              # AI only
 http://localhost:3000/study?PROLIFIC_PID=test3&v=vN8jT              # Anchoring only
 http://localhost:3000/study?PROLIFIC_PID=test4&v=pQ5cY              # AI+Anchoring
 http://localhost:3000/test                                          # Test dashboard
-http://localhost:3000/api/admin/dash?password=<ADMIN_PASSWORD>  # Data dashboard
+http://localhost:3000/api/admin/dash  # Data dashboard
 ```
 
 ## Environment Variables
